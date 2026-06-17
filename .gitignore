@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+*.csv
+.DS_Store
+Apple Music*.csv
+Apple Media Services*/
+data/music.db*
+data/export/
