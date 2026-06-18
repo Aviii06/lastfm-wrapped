@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    container_name: music-recap
+    ports:
+      - "${PORT:-3001}:3001"
+    volumes:
+      - music-data:/app/data
+    environment:
+      - NODE_ENV=production
+      - PORT=${PORT:-3001}
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-}
+    restart: unless-stopped
+
+volumes:
+  music-data:

@@ -1,0 +1,27 @@
+services:
+  app:
+    build:
+      context: .
+      target: dev
+    container_name: music-recap-dev
+    ports:
+      - "${PORT:-3001}:3001"
+      - "5173:5173"
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./server:/app/server
+      - ./scripts:/app/scripts
+      - ./data:/app/data
+      - ./index.html:/app/index.html
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./vite.config.ts:/app/vite.config.ts
+    environment:
+      - NODE_ENV=development
+      - PORT=${PORT:-3001}
+      - VITE_API_BASE=http://localhost:${PORT:-3001}
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-}
+      - LASTFM_API_KEY=${LASTFM_API_KEY:-}
+      - LASTFM_API_SECRET=${LASTFM_API_SECRET:-}
+      - LASTFM_USERNAME=${LASTFM_USERNAME:-}
+      - LASTFM_SESSION_KEY=${LASTFM_SESSION_KEY:-}

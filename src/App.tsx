@@ -8,7 +8,10 @@ import AlbumDetail from "./components/AlbumDetail";
 import ArtistDetail from "./components/ArtistDetail";
 import Timeline from "./components/Timeline";
 import Trends from "./components/Trends";
+import AdminPage from "./components/AdminPage";
 import type { AlbumEntry } from "./types";
+
+const isAdminRoute = () => window.location.pathname === "/admin-lol";
 
 type Tab = "overview" | "tracks" | "artists" | "albums" | "timeline" | "trends";
 
@@ -22,6 +25,8 @@ const TABS: { key: Tab; label: string }[] = [
 ];
 
 export default function App() {
+  if (isAdminRoute()) return <AdminPage />;
+
   const [tab, setTab] = useState<Tab>("overview");
   const [startDate, setStartDate] = useState("2000-01-01");
   const [endDate, setEndDate] = useState("2030-12-31");

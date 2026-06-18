@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import type { PlayCount, FilteredData, AlbumEntry } from "../types";
 
-const API = "http://localhost:3001/api";
+const API = (import.meta.env.VITE_API_BASE ?? "http://localhost:3001") + "/api";
 const STATIC = import.meta.env.BASE_URL + "data/";
 export type Source = "all" | "apple_music" | "lastfm";
 

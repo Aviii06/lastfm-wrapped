@@ -10,6 +10,7 @@ export interface PlayCount {
 }
 
 export interface AlbumEntry {
+  id?: number;
   artist: string;
   album: string;
   img: string;

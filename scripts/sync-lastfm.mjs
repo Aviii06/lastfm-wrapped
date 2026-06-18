@@ -6,12 +6,17 @@ import { initDb, getDb } from "../server/db.js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 function loadEnv() {
-  const raw = readFileSync(join(__dirname, "..", ".env"), "utf-8");
-  return raw.split("\n").reduce((env, line) => {
-    const [k, ...rest] = line.split("=");
-    if (k && rest.length) env[k.trim()] = rest.join("=").trim();
-    return env;
-  }, {});
+  const env = { ...process.env };
+  try {
+    const raw = readFileSync(join(__dirname, "..", ".env"), "utf-8");
+    for (const line of raw.split("\n")) {
+      const [k, ...rest] = line.split("=");
+      if (k && rest.length) env[k.trim()] = rest.join("=").trim();
+    }
+  } catch {
+    // .env file optional when env vars are set in container
+  }
+  return env;
 }
 
 const env = loadEnv();

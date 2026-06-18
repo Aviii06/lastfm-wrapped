@@ -1,6 +1,14 @@
 import express from "express";
 import cors from "cors";
-import { getDb } from "./db.js";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
+import { existsSync } from "fs";
+import { getDb, initDb } from "./db.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+// Ensure DB schema exists on startup
+initDb();
 
 const app = express();
 app.use(cors());
@@ -16,7 +24,17 @@ app.use((req, res, next) => {
   next();
 });
 
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 const PORT = process.env.PORT || 3001;
+
+function requireAdmin(req, res, next) {
+  if (!ADMIN_TOKEN) return next();
+  const auth = req.headers.authorization;
+  if (!auth || auth !== `Bearer ${ADMIN_TOKEN}`) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  next();
+}
 
 // ---- Aggregated data endpoints ----
 
@@ -69,7 +87,7 @@ app.get("/api/top-artists", (req, res) => {
 app.get("/api/top-albums", (req, res) => {
   const db = getDb();
   const rows = db.prepare(`
-    SELECT al.title as album, a.name as artist, SUM(p.count) as plays,
+    SELECT al.id, al.title as album, a.name as artist, SUM(p.count) as plays,
       COUNT(DISTINCT t.id) as trackCount,
       al.image_url as img
     FROM plays p
@@ -151,7 +169,7 @@ app.get("/api/reviews", (req, res) => {
   res.json(rows);
 });
 
-app.post("/api/reviews", (req, res) => {
+app.post("/api/reviews", requireAdmin, (req, res) => {
   const db = getDb();
   const { albumId, rating, notes, artist, album } = req.body;
   let id = albumId;
@@ -179,7 +197,7 @@ app.post("/api/reviews", (req, res) => {
   res.json({ ok: true });
 });
 
-app.delete("/api/reviews/:albumId", (req, res) => {
+app.delete("/api/reviews/:albumId", requireAdmin, (req, res) => {
   const db = getDb();
   db.prepare("DELETE FROM reviews WHERE album_id = ?").run(req.params.albumId);
   res.json({ ok: true });
@@ -195,6 +213,17 @@ app.get("/api/reviews/:artist/:album", (req, res) => {
   `).get(req.params.artist, req.params.album);
   res.json(row || { rating: 0, notes: "" });
 });
+
+// Serve built frontend if dist/ exists (production mode)
+const distPath = join(__dirname, "..", "dist");
+if (existsSync(distPath)) {
+  app.use(express.static(distPath));
+  app.get("/{*splat}", (req, res) => {
+    if (!req.path.startsWith("/api")) {
+      res.sendFile(join(distPath, "index.html"));
+    }
+  });
+}
 
 app.listen(PORT, () => {
   console.log(`API running on http://localhost:${PORT}`);

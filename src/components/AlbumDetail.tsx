@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import type { AlbumEntry, PlayCount } from "../types";
 
-const API = "http://localhost:3001/api";
+const API = (import.meta.env.VITE_API_BASE ?? "http://localhost:3001") + "/api";
 
 interface Props {
   album: AlbumEntry | null;
@@ -11,20 +11,12 @@ interface Props {
 
 export default function AlbumDetail({ album, playCounts, onClose }: Props) {
   const [review, setReview] = useState({ rating: 0, notes: "" });
-  const [savedReview, setSavedReview] = useState({ rating: 0, notes: "" });
-  const [dirty, setDirty] = useState(false);
-  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!album) return;
     fetch(`${API}/reviews/${encodeURIComponent(album.artist)}/${encodeURIComponent(album.album)}`)
       .then(r => r.json())
-      .then(r => {
-        const d = { rating: r.rating || 0, notes: r.notes || "" };
-        setReview(d);
-        setSavedReview(d);
-        setDirty(false);
-      })
+      .then(r => setReview({ rating: r.rating || 0, notes: r.notes || "" }))
       .catch(() => {});
   }, [album]);
 
@@ -37,32 +29,6 @@ export default function AlbumDetail({ album, playCounts, onClose }: Props) {
     }
   }
   const tracks = [...trackPlays.entries()].sort((a, b) => b[1] - a[1]);
-
-  const doSave = async () => {
-    setSaving(true);
-    await fetch(`${API}/reviews`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        artist: album.artist,
-        album: album.album,
-        rating: review.rating,
-        notes: review.notes,
-      }),
-    });
-    setSavedReview({ rating: review.rating, notes: review.notes });
-    setDirty(false);
-    setSaving(false);
-  };
-
-  const setRating = (r: number) => {
-    setReview(prev => ({ ...prev, rating: r }));
-    setDirty(true);
-  };
-  const setNotes = (text: string) => {
-    setReview(prev => ({ ...prev, notes: text }));
-    setDirty(true);
-  };
 
   return (
     <div style={{
@@ -94,50 +60,24 @@ export default function AlbumDetail({ album, playCounts, onClose }: Props) {
         </div>
 
         <div style={{ marginBottom: 20 }}>
-          <div style={{ fontSize: 12, color: "#666", marginBottom: 8 }}>Your Rating</div>
+          <div style={{ fontSize: 12, color: "#666", marginBottom: 8 }}>Rating</div>
           <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
             {[1,2,3,4,5].map(i => (
-              <span key={i} onClick={() => setRating(i)}
-                style={{ fontSize: 28, cursor: "pointer", userSelect: "none", opacity: i <= review.rating ? 1 : 0.25 }}>
+              <span key={i} style={{ fontSize: 28, opacity: i <= review.rating ? 1 : 0.25 }}>
                 ★
               </span>
             ))}
-            {review.rating > 0 && (
-              <span onClick={() => setRating(0)} style={{ fontSize: 14, color: "#666", cursor: "pointer", marginLeft: 8 }}>clear</span>
-            )}
           </div>
         </div>
 
         <div style={{ marginBottom: 24 }}>
           <div style={{ fontSize: 12, color: "#666", marginBottom: 8 }}>Notes</div>
-          <textarea value={review.notes} onChange={e => setNotes(e.target.value)}
-            placeholder="Write your thoughts about this album..."
-            rows={3}
-            style={{
-              width: "100%", background: "#14142a", border: "1px solid #1e1e32", borderRadius: 8,
-              color: "#e4e4e7", padding: 12, fontSize: 13, resize: "vertical", fontFamily: "inherit",
-            }}
-          />
-        </div>
-
-        <div style={{ marginBottom: 24 }}>
-          <button
-            onClick={doSave}
-            disabled={!dirty || saving}
-            style={{
-              background: dirty ? "#f43f5e" : "#2a2a44",
-              color: dirty ? "#fff" : "#666",
-              border: "none",
-              borderRadius: 8,
-              padding: "8px 20px",
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: dirty ? "pointer" : "default",
-              fontFamily: "inherit",
-            }}
-          >
-            {saving ? "Saving…" : dirty ? "Save Review" : "Saved ✓"}
-          </button>
+          <div style={{
+            background: "#14142a", border: "1px solid #1e1e32", borderRadius: 8,
+            color: "#e4e4e7", padding: 12, fontSize: 13, minHeight: 48, whiteSpace: "pre-wrap",
+          }}>
+            {review.notes || <span style={{ color: "#52525b" }}>No notes yet.</span>}
+          </div>
         </div>
 
         <div>

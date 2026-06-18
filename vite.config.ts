@@ -3,6 +3,6 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-  base: "/music-recap/",
+  base: process.env.VITE_BASE || "/music-recap/",
   publicDir: "public",
 });
