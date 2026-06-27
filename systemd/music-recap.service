@@ -1,0 +1,18 @@
+[Unit]
+Description=Music Recap API server
+Documentation=https://github.com/architgosain/music-recap
+After=network.target
+
+[Service]
+Type=simple
+User=opc
+WorkingDirectory=/opt/music-recap
+EnvironmentFile=/opt/music-recap/.env
+ExecStart=/usr/bin/node server/api.js
+Restart=always
+RestartSec=5
+# Hard and soft limits — tighten as needed
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target
